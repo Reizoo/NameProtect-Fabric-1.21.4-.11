@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "ru.nameprotect.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlayerEntityMixin"
+  ],
+  "client": [
+    "PlayerListEntryMixin",
+    "ChatHudMixin",
+    "TeamMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

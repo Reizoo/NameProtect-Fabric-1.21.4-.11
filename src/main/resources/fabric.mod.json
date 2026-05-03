@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "nameprotect",
+  "version": "${version}",
+  "name": "NameProtect",
+  "description": "Client-side nickname filter with replacement.",
+  "authors": ["Reizoo"],
+  "license": "MIT",
+  "icon": "assets/nameprotect/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["ru.nameprotect.NameProtectClient"]
+  },
+  "mixins": [
+    "nameprotect.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.4",
+    "java": ">=21"
+  }
+}
