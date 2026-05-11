@@ -1,7 +1,64 @@
+# Gradle
 .gradle/
 build/
-.idea/
-*.iml
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
+# Build outputs
 out/
+bin/
+target/
+*.class
+
+# Loom / Minecraft dev
 run/
+runs/
+remappedSrc/
+.loom-cache/
+
+# IDEs
+.idea/
+.idea_modules/
+*.iml
+*.ipr
+*.iws
 .vscode/
+.project
+.classpath
+.settings/
+.factorypath
+.eclipse/
+nbproject/
+nbbuild/
+nbdist/
+
+# JetBrains shelves and code style
+.idea/shelf/
+.idea/sonarlint/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Logs / tmp
+*.log
+*.tmp
+*.swp
+*~
+hs_err_pid*.log
+replay_pid*.log
+
+# Java
+*.jar.orig
+*.class.bak
+
+# Build-all driver artifacts
+gradle.properties.bak
+build/libs/multi/*.log
+
+# Local secrets / env
+.env
+.env.local
+*.secret

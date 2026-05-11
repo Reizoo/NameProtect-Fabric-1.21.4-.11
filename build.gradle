@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.9-SNAPSHOT'
+    id 'fabric-loom' version '1.10-SNAPSHOT'
     id 'maven-publish'
     id 'java'
 }
@@ -8,7 +8,7 @@ version = project.mod_version
 group = project.maven_group
 
 base {
-    archivesName = project.archives_base_name
+    archivesName = "${project.archives_base_name}-mc${project.minecraft_version}"
 }
 
 repositories {
@@ -22,21 +22,69 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
+def javaTarget = (project.findProperty('java_target') ?: '21') as Integer
+def mixinCompat = (project.findProperty('mixin_compat') ?: javaTarget.toString())
+
 processResources {
     inputs.property "version", project.version
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version
+    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "mixin_compat", mixinCompat
+    filesMatching(["fabric.mod.json", "nameprotect.mixins.json"]) {
+        expand(
+                "version": project.version,
+                "minecraft_version": project.minecraft_version,
+                "java_target": javaTarget.toString(),
+                "mixin_compat": mixinCompat
+        )
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    it.options.release = 21
+    it.options.release = javaTarget
 }
 
 java {
     withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.toVersion(javaTarget)
+    targetCompatibility = JavaVersion.toVersion(javaTarget)
+}
+
+// Source-overlay: pick era-specific mixin sources via `source_overlay` property.
+// Overlay lives in src/overlay/<name>/java (and optionally /resources). Files
+// in the overlay REPLACE same-relative-path files from src/main during a
+// pre-build merge into build/merged-sources/.
+def overlay = project.findProperty('source_overlay')
+if (overlay) {
+    def overlayJava = file("src/overlay/${overlay}/java")
+    def overlayRes  = file("src/overlay/${overlay}/resources")
+    def mergedJava  = layout.buildDirectory.dir("merged-sources/${overlay}/java").get().asFile
+    def mergedRes   = layout.buildDirectory.dir("merged-sources/${overlay}/resources").get().asFile
+
+    tasks.register("mergeOverlaySources", Copy) {
+        from(file('src/main/java'))
+        if (overlayJava.exists()) {
+            from(overlayJava) { duplicatesStrategy = DuplicatesStrategy.INCLUDE }
+        }
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        into(mergedJava)
+    }
+    tasks.register("mergeOverlayResources", Copy) {
+        from(file('src/main/resources'))
+        if (overlayRes.exists()) {
+            from(overlayRes) { duplicatesStrategy = DuplicatesStrategy.INCLUDE }
+        }
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        into(mergedRes)
+    }
+
+    sourceSets.main.java.srcDirs = [mergedJava]
+    sourceSets.main.resources.srcDirs = [mergedRes]
+    tasks.matching { it.name in ['compileJava','sourcesJar','javadoc'] }.configureEach {
+        dependsOn 'mergeOverlaySources'
+    }
+    tasks.matching { it.name in ['processResources','sourcesJar'] }.configureEach {
+        dependsOn 'mergeOverlayResources'
+    }
 }
 
 jar {

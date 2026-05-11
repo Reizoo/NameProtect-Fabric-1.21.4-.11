@@ -3,6 +3,14 @@ pluginManagement {
         maven { url = 'https://maven.fabricmc.net/' }
         gradlePluginPortal()
     }
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == 'fabric-loom') {
+                def v = settings.providers.gradleProperty('loom_version').getOrElse('1.10-SNAPSHOT')
+                useVersion(v)
+            }
+        }
+    }
 }
 
 rootProject.name = 'nameprotect'
