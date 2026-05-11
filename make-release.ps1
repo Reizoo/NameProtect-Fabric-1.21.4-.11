@@ -42,10 +42,10 @@ $headers = @{
     'User-Agent' = 'nameprotect-release-script'
 }
 
-$body = @"
+$body = @'
 NameProtect v1.0.0 — full Minecraft 1.16.5 -> 1.21.11 coverage.
 
-Pick the jar matching your Minecraft version. Drop it into ``mods/`` next
+Pick the jar matching your Minecraft version. Drop it into `mods/` next
 to Fabric API.
 
 ## Jars
@@ -60,9 +60,9 @@ to Fabric API.
 
 ## Build matrix
 
-See ``README.md`` for the per-era overlay layout and ``build-all.ps1``
+See `README.md` for the per-era overlay layout and `build-all.ps1`
 multi-version driver.
-"@
+'@
 
 # 1. Create release (or reuse existing one).
 $payload = @{
